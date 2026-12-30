@@ -239,6 +239,19 @@ void utils_log(const sai_log_level_t severity, const char *module_name, const ch
 
 #define STUB_ASSERT(exp) assert((exp))
 
+
+/**
+* Routine Description:
+*   Returns a human-readable status description
+*
+* Arguments:
+*   @param[in] status - sai_status_t, numeric value of status
+* Return Values:
+*   @return Human readable string literal. 
+*           "unknown status" if the provided status value is unknown
+*/
+char *sai_str_status(sai_status_t status);
+
 #ifndef _WIN32
 
 #define UNREFERENCED_PARAMETER(X)
