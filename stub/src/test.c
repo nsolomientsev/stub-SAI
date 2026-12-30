@@ -27,31 +27,43 @@ int main()
 {
     sai_status_t              status;
     sai_switch_api_t         *switch_api;
+    sai_lag_api_t            *lag_api;
     sai_object_id_t           vr_oid;
     sai_attribute_t           attrs[2];
     sai_switch_notification_t notifications;
     sai_object_id_t           port_list[64];
-
-    if (!(status = sai_api_initialize(0, &test_services))) {
-        STUB_LOG_ERR("Failed to initialize the API: %s", sai_str_status(status));
+    STUB_LOG_ENTER();
+    STUB_LOG_INF("Started test\n");
+    if ((status = sai_api_initialize(0, &test_services)) != SAI_STATUS_SUCCESS) {
+        STUB_LOG_ERR("Failed to initialize the API: %s\n", sai_str_status(status));
+        return -1;
     }
-    if (!(status = sai_api_query(SAI_API_SWITCH, (void**)&switch_api))) {
-        STUB_LOG_ERR("Could not query switch API: %s", sai_str_status(status));
+    if ((status = sai_api_query(SAI_API_SWITCH, (void**)&switch_api)) != SAI_STATUS_SUCCESS) {
+        STUB_LOG_ERR("Could not query switch API: %s\n", sai_str_status(status));
+        return -1;
     }
-    if (!(status = switch_api->initialize_switch(0, "HW_ID", 0, &notifications))) {
-        STUB_LOG_ERR("Could not initialize switch SDK: %s", sai_str_status(status));
+    if ((status = sai_api_query(SAI_API_LAG, (void**)&lag_api)) != SAI_STATUS_SUCCESS) {
+        STUB_LOG_ERR("Could not query LAG API: %s\n", sai_str_status(status));
+        return -1;
+    }
+    if ((status = switch_api->initialize_switch(0, "HW_ID", 0, &notifications)) != SAI_STATUS_SUCCESS) {
+        STUB_LOG_ERR("Could not initialize switch SDK: %s\n", sai_str_status(status));
+        return -1;
     }
     attrs[0].id = SAI_SWITCH_ATTR_PORT_LIST;
     attrs[0].value.objlist.list = port_list;
     attrs[0].value.objlist.count = 64;
-    if (!(status = switch_api->get_switch_attribute(1, attrs))) {
-        STUB_LOG_ERR("Could not get switch attribute: %s", sai_str_status(status));
+    if ((status = switch_api->get_switch_attribute(1, attrs)) != SAI_STATUS_SUCCESS) {
+        STUB_LOG_ERR("Could not get switch attribute: %s\n", sai_str_status(status));
+        return -1;
     }
     for (uint32_t ii = 0; ii < attrs[0].value.objlist.count; ii++) {
         printf("Port #%d OID: 0x%lX\n", ii, attrs[0].value.objlist.list[ii]);
     }
     switch_api->shutdown_switch(0);
     status = sai_api_uninitialize();
+    STUB_LOG_INF("Ended test, uninitialized API\n");
+    STUB_LOG_EXIT();
 
     return 0;
 }
