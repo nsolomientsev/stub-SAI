@@ -38,6 +38,7 @@ extern const sai_next_hop_api_t         next_hop_api;
 extern const sai_next_hop_group_api_t   next_hop_group_api;
 extern const sai_router_interface_api_t router_interface_api;
 extern const sai_vlan_api_t             vlan_api;
+extern const sai_lag_api_t              lag_api;
 extern const sai_hostif_api_t           host_interface_api;
 
 /*
@@ -238,6 +239,51 @@ void utils_log(const sai_log_level_t severity, const char *module_name, const ch
 #define QUOTEME(x)  QUOTEME_(x)
 
 #define STUB_ASSERT(exp) assert((exp))
+
+
+#define MAX_LAGS_ALLOWED 12
+#define MAX_LAG_MEMBERS_ALLOWED 24
+
+typedef struct {
+    sai_object_id_t id;
+    sai_object_id_t lag_id;
+    sai_object_id_t port_id;
+} stub_lag_member_t;
+
+
+typedef struct {
+    uint32_t count;
+    stub_lag_member_t list[MAX_LAG_MEMBERS_ALLOWED];
+} stub_lag_members_db_t;
+
+typedef struct {
+    sai_object_id_t id;
+    stub_lag_members_db_t members;
+} stub_lag_t;
+
+typedef struct {
+    uint32_t count;
+    stub_lag_t list[MAX_LAGS_ALLOWED];
+} stub_lags_db_t;
+
+stub_lag_t *find_lag(_In_ sai_object_id_t lag_id, _Out_ uint32_t *db_index);
+stub_lag_member_t *find_lag_member(
+    _In_ sai_object_id_t lag_member_id, 
+    _Out_ stub_lag_t **lag, 
+    _Out_ uint32_t *db_index
+);
+
+/**
+* Routine Description:
+*   Returns a human-readable status description
+*
+* Arguments:
+*   @param[in] status - sai_status_t, numeric value of status
+* Return Values:
+*   @return Human readable string literal. 
+*           "unknown status" if the provided status value is unknown
+*/
+char *sai_str_status(sai_status_t status);
 
 #ifndef _WIN32
 
